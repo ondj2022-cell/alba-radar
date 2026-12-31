@@ -1,0 +1,42 @@
+(function(){
+"use strict";
+var cfg=window.ALBA_RADAR_CONFIG||{};
+var state={items:[],cat:"전체",q:"",sort:"recommend",favOnly:false};
+var favKey=cfg.BOOKMARK_STORAGE_KEY||"albaRadar.bookmarks.v1";
+function favs(){try{return JSON.parse(localStorage.getItem(favKey)||"[]")}catch(e){return[]}}
+function setFavs(v){try{localStorage.setItem(favKey,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function dday(d){if(!d)return{text:"상시",cls:"ok",days:9999};var today=new Date();today.setHours(0,0,0,0);var end=new Date(d+"T00:00:00");var diff=Math.round((end-today)/86400000);if(diff<0)return{text:"마감 지남",cls:"",days:diff};if(diff===0)return{text:"오늘 마감",cls:"",days:0};return{text:"D-"+diff,cls:diff<=3?"":"ok",days:diff}}
+function renderStats(){var el=document.getElementById("heroStats");if(!el)return;var soon=state.items.filter(function(x){var d=dday(x.deadline);return d.days>=0&&d.days<=7}).length;el.innerHTML=[["확인한 항목",state.items.length+"건"],["7일 내 마감",soon+"건"],["2027 최저시급","10,700원"],["선입금 요구","제외 기준"]].map(function(x){return '<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>'}).join("")}
+function filtered(){var f=favs();var list=state.items.filter(function(x){return dday(x.deadline).days>=0}).filter(function(x){return state.cat==="전체"||x.cat===state.cat}).filter(function(x){return !state.favOnly||f.indexOf(x.id)>=0}).filter(function(x){if(!state.q)return true;var hay=(x.title+" "+x.org+" "+x.region+" "+x.cat+" "+x.desc).toLowerCase();return hay.indexOf(state.q.toLowerCase())>=0});
+ if(state.sort==="deadline")list.sort(function(a,b){return dday(a.deadline).days-dday(b.deadline).days});
+ else if(state.sort==="payDesc")list.sort(function(a,b){return (b.payValue||-1)-(a.payValue||-1)});
+ else if(state.sort==="name")list.sort(function(a,b){return a.title.localeCompare(b.title,"ko")});
+ else list.sort(function(a,b){return dday(a.deadline).days-dday(b.deadline).days});
+ return list}
+function render(){var grid=document.getElementById("jobGrid");if(!grid)return;var list=filtered();var f=favs();
+ document.getElementById("resultsCount").textContent=list.length+"건 표시 중 · 확인일 2027-01-01 · 마감 지난 항목은 자동 제외";
+ document.getElementById("emptyState").hidden=list.length>0;grid.hidden=list.length===0;
+ grid.innerHTML=list.map(function(x){var d=dday(x.deadline);var on=f.indexOf(x.id)>=0;
+ return '<article class="card"><div class="card-top"><span class="badge">'+esc(x.cat)+'</span><span class="dday '+d.cls+'">'+esc(d.text)+'</span></div>'+
+ '<h3>'+esc(x.title)+'</h3><div class="org">'+esc(x.org)+' · '+esc(x.region)+'</div><div class="pay">'+esc(x.pay)+'</div>'+
+ '<div class="meta"><b>기간</b> '+esc(x.period)+'<br><b>마감</b> '+esc(x.deadlineLabel)+'<br><b>자격</b> '+esc(x.qual)+'</div>'+
+ '<p class="desc">'+esc(x.desc)+'</p><div class="source">출처: '+esc(x.sourceName)+' · 확인일 2027-01-01</div>'+
+ '<div class="card-actions"><a class="btn btn-primary" href="'+esc(x.source)+'" target="_blank" rel="noopener noreferrer">공고·출처 보기</a>'+
+ '<button type="button" class="btn fav-btn" data-id="'+esc(x.id)+'" aria-pressed="'+on+'">'+(on?"♥ 찜함":"♡ 찜하기")+'</button></div></article>'}).join("");
+ Array.prototype.forEach.call(grid.querySelectorAll(".fav-btn"),function(btn){btn.addEventListener("click",function(){var id=btn.getAttribute("data-id");var cur=favs();var i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);setFavs(cur);render()})});
+}
+function initChips(){var cats=["전체","단기알바","재택·플랫폼","앱테크·설문"];var el=document.getElementById("categoryChips");if(!el)return;
+ el.innerHTML=cats.map(function(c){return '<button type="button" class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(c==="전체")+'">'+esc(c)+'</button>'}).join("")+'<button type="button" class="chip" id="favChip" aria-pressed="false">♥ 찜한 항목</button>';
+ Array.prototype.forEach.call(el.querySelectorAll("[data-cat]"),function(b){b.addEventListener("click",function(){state.cat=b.getAttribute("data-cat");Array.prototype.forEach.call(el.querySelectorAll("[data-cat]"),function(x){x.setAttribute("aria-pressed",x===b)});render()})});
+ document.getElementById("favChip").addEventListener("click",function(){state.favOnly=!state.favOnly;this.setAttribute("aria-pressed",state.favOnly);render()});
+}
+function initTheme(){var btn=document.getElementById("themeToggle");if(!btn)return;function sync(){var dark=document.documentElement.getAttribute("data-theme")==="dark";btn.textContent=dark?"☀":"🌙";btn.setAttribute("aria-pressed",dark)}sync();btn.addEventListener("click",function(){var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",next);try{localStorage.setItem(cfg.THEME_STORAGE_KEY||"albaRadar.theme",next)}catch(e){}sync()})}
+document.addEventListener("DOMContentLoaded",function(){initTheme();initChips();
+ var q=document.getElementById("searchInput");if(q)q.addEventListener("input",function(){state.q=q.value.trim();render()});
+ var s=document.getElementById("sortSelect");if(s)s.addEventListener("change",function(){state.sort=s.value;render()});
+ var reset=document.getElementById("emptyReset");if(reset)reset.addEventListener("click",function(){state={items:state.items,cat:"전체",q:"",sort:"recommend",favOnly:false};if(q)q.value="";if(s)s.value="recommend";initChips();render()});
+ var y=document.getElementById("year");if(y)y.textContent=new Date().getFullYear();
+ if(document.getElementById("jobGrid")){fetch(cfg.DATA_PATH||"data/jobs.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(data){state.items=data.items||[];renderStats();render()}).catch(function(){document.getElementById("resultsCount").textContent="데이터를 불러오지 못했습니다. 새로고침해 주세요."})}
+});
+})();
