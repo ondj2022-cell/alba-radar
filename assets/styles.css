@@ -59,3 +59,18 @@ details{border-top:1px solid var(--border);padding:14px 0}summary{cursor:pointer
   .share-row .btn{flex:1 1 auto}
   .hero-desc{font-size:16px}
 }
+
+/* 쿠팡 파트너스 추천 박스·인피드 (cp-partners-2027-01-01) */
+.cp-badge{display:inline-flex;align-items:center;background:var(--text);color:var(--surface);font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.cp-label{color:var(--muted);font-size:12px;font-weight:800}
+.cp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cp-head h2{margin:0}
+.cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cp-item{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px;text-decoration:none;min-height:68px}
+.cp-item:hover{border-color:var(--brand)}
+.cp-emoji{font-size:26px;flex:none}.cp-main{flex:1;min-width:0}.cp-main b{display:block}
+.cp-main small{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.cp-go{flex:none;color:var(--brand-strong);font-weight:900;font-size:13px;white-space:nowrap}
+.cp-infeed{border:1.5px dashed var(--brand);background:var(--chip)}
+.cp-infeed-emoji{font-size:42px;line-height:1.2;text-align:center;padding:10px 0 2px}
+.cp-box .cp-disclosure,.cp-infeed .cp-disclosure{font-size:13.5px;color:var(--text);font-weight:600;line-height:1.55;border-top:1px solid var(--border);padding-top:10px;margin:12px 0 0}
+@media(max-width:640px){.cp-grid{grid-template-columns:1fr}.cp-go{font-size:12px}}
