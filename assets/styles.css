@@ -34,3 +34,7 @@ details{border-top:1px solid var(--border);padding:14px 0}summary{cursor:pointer
 .prose{max-width:820px;margin:0 auto;padding:34px 16px 50px}.prose h1{font-size:34px}.prose h2{margin-top:30px}.prose p,.prose li{color:var(--muted)}.prose strong{color:var(--text)}
 @media(max-width:860px){.grid,.guide-grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.main-nav{display:none}.toolbar{top:112px}}
 @media(max-width:560px){.grid,.guide-grid{grid-template-columns:1fr}.search-sort{flex-direction:column}select{padding:11px}.hero{padding-top:28px}.stats{grid-template-columns:1fr 1fr}.card-actions{flex-direction:column}.btn-primary{width:100%}}
+
+/* 광고 미설정 시 빈 박스 숨김 · 파트너스 고지 가독성 */
+.ad-slot[hidden],.adslot[hidden]{display:none!important}
+.partners-disclosure{font-size:15px;color:var(--text);font-weight:600;line-height:1.65}
