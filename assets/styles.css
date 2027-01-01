@@ -38,3 +38,24 @@ details{border-top:1px solid var(--border);padding:14px 0}summary{cursor:pointer
 /* 광고 미설정 시 빈 박스 숨김 · 파트너스 고지 가독성 */
 .ad-slot[hidden],.adslot[hidden]{display:none!important}
 .partners-disclosure{font-size:15px;color:var(--text);font-weight:600;line-height:1.65}
+
+/* 오늘 정보·공유·모바일 보강 (2027-01-01) */
+.today-strip{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:16px 0 0;box-shadow:var(--shadow)}
+.today-strip-title{margin:0;font-size:16px}.today-strip-picks{margin:6px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.today-strip-actions{margin:12px 0 0}
+.chip-btn{min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--chip);color:var(--text);font-weight:800;cursor:pointer;font-size:14px}
+.chip-btn[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.share-row{margin:12px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.share-status{color:var(--muted);font-size:14px;font-weight:700}
+.card h3,.desc,.meta{overflow-wrap:anywhere}
+.chip{min-height:44px}
+.btn{min-height:44px}
+@media(max-width:560px){
+  .search-box input,select{font-size:16px}
+  select{min-height:48px;width:100%}
+  .toolbar{top:104px}
+  .card-actions .btn{width:100%}
+  .today-strip-actions .chip-btn{width:100%}
+  .share-row .btn{flex:1 1 auto}
+  .hero-desc{font-size:16px}
+}
