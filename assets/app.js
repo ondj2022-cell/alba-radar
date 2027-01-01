@@ -17,16 +17,34 @@ function filtered(){var f=favs();var list=state.items.filter(function(x){return 
  else if(state.sort==="name")list.sort(function(a,b){return a.title.localeCompare(b.title,"ko")});
  else list.sort(function(a,b){return dday(a.deadline).days-dday(b.deadline).days});
  return list}
+
+/* 쿠팡 파트너스 인피드 광고 카드 (cp-partners-2027-01-01): 공고 12개마다 1개, 최대 3개 */
+var CP_ITEMS=[
+ {emoji:"👟",title:"안전화",desc:"물류·현장 알바를 시작하기 전, 공고에서 지급하는지 먼저 확인하고 필요한 경우에만 준비하세요.",q:"안전화"},
+ {emoji:"🔋",title:"보조배터리",desc:"배달·외근·앱테크처럼 휴대폰을 오래 쓰는 일이라면 배터리 걱정을 줄여줍니다.",q:"보조배터리"},
+ {emoji:"🩹",title:"손목보호대",desc:"포장·물류처럼 손목을 반복해서 쓰는 근무에 챙겨두면 편합니다.",q:"손목보호대"}
+];
+function cpUrl(q){return "https://www.coupang.com/np/search?q="+encodeURIComponent(q)+"&lptag="+encodeURIComponent(cfg.COUPANG_PARTNERS_TAG||"AF9746612")}
+function cpInfeed(idx){
+ if(cfg.COUPANG_PARTNERS_ENABLED===false)return "";
+ var it=CP_ITEMS[idx%CP_ITEMS.length];
+ return '<article class="card cp-infeed" aria-label="광고 · '+esc(it.title)+' 추천">'+
+ '<div class="card-top"><span class="cp-badge">광고</span><span class="cp-label">쿠팡 파트너스 추천</span></div>'+
+ '<div class="cp-infeed-emoji" aria-hidden="true">'+it.emoji+'</div>'+
+ '<h3>'+esc(it.title)+'</h3><p class="desc">'+esc(it.desc)+'</p>'+
+ '<div class="card-actions"><a class="btn btn-primary" href="'+esc(cpUrl(it.q))+'" target="_blank" rel="noopener sponsored">쿠팡에서 보기 ↗</a></div>'+
+ '<p class="cp-disclosure partners-disclosure">'+esc(cfg.COUPANG_DISCLOSURE_TEXT||"이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.")+'</p></article>';
+}
 function render(){var grid=document.getElementById("jobGrid");if(!grid)return;var list=filtered();var f=favs();
  document.getElementById("resultsCount").textContent=list.length+"건 표시 중 · 확인일 2027-01-01 · 마감 지난 항목은 자동 제외";
  document.getElementById("emptyState").hidden=list.length>0;grid.hidden=list.length===0;
- grid.innerHTML=list.map(function(x){var d=dday(x.deadline);var on=f.indexOf(x.id)>=0;
+ grid.innerHTML=list.map(function(x,i){var d=dday(x.deadline);var on=f.indexOf(x.id)>=0;
  return '<article class="card"><div class="card-top"><span class="badge">'+esc(x.cat)+'</span><span class="dday '+d.cls+'">'+esc(d.text)+'</span></div>'+
  '<h3>'+esc(x.title)+'</h3><div class="org">'+esc(x.org)+' · '+esc(x.region)+'</div><div class="pay">'+esc(x.pay)+'</div>'+
  '<div class="meta"><b>기간</b> '+esc(x.period)+'<br><b>마감</b> '+esc(x.deadlineLabel)+'<br><b>자격</b> '+esc(x.qual)+'</div>'+
  '<p class="desc">'+esc(x.desc)+'</p><div class="source">출처: '+esc(x.sourceName)+' · 확인일 2027-01-01</div>'+
  '<div class="card-actions"><a class="btn btn-primary" href="'+esc(x.source)+'" target="_blank" rel="noopener noreferrer">공고·출처 보기</a>'+
- '<button type="button" class="btn fav-btn" data-id="'+esc(x.id)+'" aria-pressed="'+on+'">'+(on?"♥ 찜함":"♡ 찜하기")+'</button><button type="button" class="btn share-btn" data-share="'+esc(x.id)+'">공유·복사</button></div></article>'}).join("");
+ '<button type="button" class="btn fav-btn" data-id="'+esc(x.id)+'" aria-pressed="'+on+'">'+(on?"♥ 찜함":"♡ 찜하기")+'</button><button type="button" class="btn share-btn" data-share="'+esc(x.id)+'">공유·복사</button></div></article>'+(((i+1)%12===0&&i<36&&i!==list.length-1)?cpInfeed((i+1)/12-1):"")}).join("");
  Array.prototype.forEach.call(grid.querySelectorAll(".fav-btn"),function(btn){btn.addEventListener("click",function(){var id=btn.getAttribute("data-id");var cur=favs();var i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);setFavs(cur);render()})});
  Array.prototype.forEach.call(grid.querySelectorAll(".share-btn"),function(btn){btn.addEventListener("click",function(){var x=state.items.filter(function(y){return y.id===btn.getAttribute("data-share")})[0];if(x)shareText(x.title,x.title+" · "+x.pay+" · 마감 "+x.deadlineLabel+" — 알바레이더",x.source)})});
 }
